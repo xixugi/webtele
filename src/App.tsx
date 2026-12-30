@@ -10,6 +10,7 @@ export function App() {
   const [query, setQuery] = useState("")
   const [videoList, setVideoList] = useState<Video[]>([])
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null)
+  const [libraryScrollPosition, setLibraryScrollPosition] = useState(0)
 
   const refreshCatalog = useCallback(async () => {
     try {
@@ -55,7 +56,13 @@ export function App() {
           onOpenVideo={setSelectedVideo}
           onBack={() => {
             setSelectedVideo(null)
-            window.scrollTo({ top: 0, behavior: "smooth" })
+            window.requestAnimationFrame(() => {
+              window.scrollTo({
+                top: libraryScrollPosition,
+                left: 0,
+                behavior: "instant",
+              })
+            })
           }}
         />
       ) : (
@@ -63,6 +70,7 @@ export function App() {
           videos={filteredVideos}
           query={query}
           onOpenVideo={(video) => {
+            setLibraryScrollPosition(window.scrollY)
             setSelectedVideo(video)
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}

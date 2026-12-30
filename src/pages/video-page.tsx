@@ -7,7 +7,6 @@ import {
   MoreHorizontalIcon,
   PauseIcon,
   PlayIcon,
-  Share2Icon,
   Volume2Icon,
 } from "lucide-react"
 
@@ -184,10 +183,6 @@ export function VideoPage({
                   </p>
                 </div>
               </div>
-              <Button variant="outline">
-                <Share2Icon />
-                Bagikan
-              </Button>
             </div>
             <Separator className="my-6" />
             <section>
