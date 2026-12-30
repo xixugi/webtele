@@ -190,13 +190,7 @@ export function VideoPage({
               </Button>
             </div>
             <Separator className="my-6" />
-            <div className="rounded-2xl bg-muted/50 p-5">
-              <h2 className="text-sm font-medium">Tentang video ini</h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                {video.description}
-              </p>
-            </div>
-            <section className="mt-8">
+            <section>
               <h2 className="font-semibold">
                 Komentar{commentsCount ? ` (${commentsCount})` : ""}
               </h2>
