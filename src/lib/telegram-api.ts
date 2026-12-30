@@ -13,6 +13,14 @@ export type TelegramStatus = {
   message: string
 }
 
+export type TelegramComment = {
+  id: string
+  author: string
+  username: string | null
+  text: string
+  createdAt: number
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init)
   const payload = await response.json()
@@ -25,6 +33,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export const telegramApi = {
   status: () => request<TelegramStatus>("/api/telegram/status"),
   catalog: () => request<Catalog>("/api/catalog"),
+  comments: (videoId: string) =>
+    request<{ count: number; comments: TelegramComment[] }>(
+      `/api/telegram/comments/${encodeURIComponent(videoId)}`
+    ),
   connect: (channel: string) =>
     request<TelegramChannel>("/api/telegram/channels", {
       method: "POST",

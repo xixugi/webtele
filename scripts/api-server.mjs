@@ -8,6 +8,7 @@ import {
   getCatalog,
   getStatus,
   getTelegramChannelAvatar,
+  getTelegramComments,
   getTelegramStream,
   getTelegramThumbnail,
   pollUpdates,
@@ -137,6 +138,17 @@ const server = createServer(async (request, response) => {
         "content-length": avatar.length,
       })
       response.end(avatar)
+      return
+    }
+    const commentsMatch = url.pathname.match(
+      /^\/api\/telegram\/comments\/([^/]+)$/
+    )
+    if (request.method === "GET" && commentsMatch) {
+      sendJson(
+        response,
+        200,
+        await getTelegramComments(decodeURIComponent(commentsMatch[1]))
+      )
       return
     }
 

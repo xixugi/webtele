@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { VideoCard } from "@/components/video/video-card"
+import { telegramApi, type TelegramComment } from "@/lib/telegram-api"
 import type { Video } from "@/types"
 
 type VideoPageProps = {
@@ -32,6 +33,9 @@ export function VideoPage({
   onBack,
 }: VideoPageProps) {
   const [isPlaying, setIsPlaying] = useState(false)
+  const [comments, setComments] = useState<TelegramComment[]>([])
+  const [commentsCount, setCommentsCount] = useState(0)
+  const [commentsLoading, setCommentsLoading] = useState(true)
   const suggestions = videos.filter((item) => item.id !== video.id).slice(0, 4)
 
   useEffect(() => {
@@ -39,6 +43,28 @@ export function VideoPage({
       window.scrollTo({ top: 0, left: 0, behavior: "instant" })
     })
     return () => window.cancelAnimationFrame(frame)
+  }, [video.id])
+
+  useEffect(() => {
+    let active = true
+    setCommentsLoading(true)
+    setComments([])
+    telegramApi
+      .comments(video.id)
+      .then((result) => {
+        if (!active) return
+        setComments(result.comments)
+        setCommentsCount(result.count)
+      })
+      .catch(() => {
+        if (active) setCommentsCount(0)
+      })
+      .finally(() => {
+        if (active) setCommentsLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [video.id])
 
   return (
@@ -170,6 +196,48 @@ export function VideoPage({
                 {video.description}
               </p>
             </div>
+            <section className="mt-8">
+              <h2 className="font-semibold">
+                Komentar{commentsCount ? ` (${commentsCount})` : ""}
+              </h2>
+              <div className="mt-4 space-y-4">
+                {commentsLoading ? (
+                  <p className="py-6 text-sm text-muted-foreground">
+                    Memuat komentar Telegram...
+                  </p>
+                ) : comments.length ? (
+                  comments.map((comment) => (
+                    <article
+                      key={comment.id}
+                      className="flex gap-3 rounded-2xl border bg-card p-4"
+                    >
+                      <Avatar className="size-9 shrink-0">
+                        <AvatarFallback>
+                          {comment.author.slice(0, 2)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <p className="text-sm font-medium">{comment.author}</p>
+                          {comment.username && (
+                            <span className="text-xs text-muted-foreground">
+                              {comment.username}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
+                          {comment.text}
+                        </p>
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <div className="rounded-2xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
+                    Belum ada komentar pada video ini.
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
         </div>
 

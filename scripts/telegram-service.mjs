@@ -2,6 +2,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, resolve } from "node:path"
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
+import bigInt from "big-integer"
 import { Api, TelegramClient } from "teleproto"
 import { StringSession } from "teleproto/sessions"
 
@@ -9,6 +10,7 @@ const dataPath = resolve(".data", "telegram.json")
 const thumbnailPath = resolve(".data", "thumbnails")
 const execFileAsync = promisify(execFile)
 const thumbnailJobs = new Map()
+const commentsCache = new Map()
 
 function readEnvFile(contents) {
   for (const line of contents.split(/\r?\n/)) {
@@ -408,4 +410,59 @@ export async function getTelegramChannelAvatar() {
     throw error
   }
   return buffer
+}
+
+export async function getTelegramComments(videoId) {
+  const cached = commentsCache.get(videoId)
+  if (cached && Date.now() - cached.at < 30_000) return cached.value
+
+  const { message } = await getVideoMessage(videoId)
+  const replyCount = message.replies?.replies ?? 0
+  if (!replyCount) {
+    return { count: 0, comments: [] }
+  }
+
+  const result = await client.invoke(
+    new Api.messages.GetReplies({
+      peer: await client.getInputEntity(channel),
+      msgId: message.id,
+      offsetId: 0,
+      offsetDate: 0,
+      addOffset: 0,
+      limit: 100,
+      maxId: 0,
+      minId: 0,
+      hash: bigInt(0),
+    })
+  )
+  const users = new Map(
+    (result.users ?? []).map((user) => [String(user.id), user])
+  )
+  const comments = (result.messages ?? [])
+    .filter((comment) => comment instanceof Api.Message)
+    .map((comment) => {
+      const senderId =
+        comment.fromId instanceof Api.PeerUser
+          ? String(comment.fromId.userId)
+          : ""
+      const sender = users.get(senderId)
+      const sticker = comment.media?.document?.attributes?.find(
+        (attribute) => attribute instanceof Api.DocumentAttributeSticker
+      )
+      return {
+        id: String(comment.id),
+        author:
+          [sender?.firstName, sender?.lastName].filter(Boolean).join(" ") ||
+          sender?.username ||
+          "Pengguna Telegram",
+        username: sender?.username ? `@${sender.username}` : null,
+        text:
+          comment.message?.trim() ||
+          (sticker?.alt ? `Sticker ${sticker.alt}` : "Media"),
+        createdAt: comment.date,
+      }
+    })
+  const value = { count: result.count ?? comments.length, comments }
+  commentsCache.set(videoId, { at: Date.now(), value })
+  return value
 }
