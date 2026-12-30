@@ -33,6 +33,21 @@ export function App() {
     }
   }, [refreshCatalog])
 
+  useEffect(() => {
+    const handlePopState = () => {
+      setSelectedVideo(null)
+      window.requestAnimationFrame(() => {
+        window.scrollTo({
+          top: libraryScrollPosition,
+          left: 0,
+          behavior: "instant",
+        })
+      })
+    }
+    window.addEventListener("popstate", handlePopState)
+    return () => window.removeEventListener("popstate", handlePopState)
+  }, [libraryScrollPosition])
+
   const filteredVideos = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
     if (!normalizedQuery) return videoList
@@ -55,14 +70,7 @@ export function App() {
           videos={videoList}
           onOpenVideo={setSelectedVideo}
           onBack={() => {
-            setSelectedVideo(null)
-            window.requestAnimationFrame(() => {
-              window.scrollTo({
-                top: libraryScrollPosition,
-                left: 0,
-                behavior: "instant",
-              })
-            })
+            window.history.back()
           }}
         />
       ) : (
@@ -71,6 +79,7 @@ export function App() {
           query={query}
           onOpenVideo={(video) => {
             setLibraryScrollPosition(window.scrollY)
+            window.history.pushState({ page: "video", videoId: video.id }, "", "#video")
             setSelectedVideo(video)
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}
