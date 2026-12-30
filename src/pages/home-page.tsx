@@ -10,15 +10,11 @@ import {
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import type { Page, Video } from "@/types"
+import type { Video } from "@/types"
 
 type HomePageProps = {
   videos: Video[]
   query: string
-  isDemo: boolean
-  onOpenVideo: (video: Video) => void
-  onNavigate: (page: Page) => void
-  onConnect: () => void
 }
 
 type FeedVideoProps = {
@@ -184,8 +180,6 @@ function FeedVideo({
 export function HomePage({
   videos,
   query,
-  isDemo,
-  onConnect,
 }: HomePageProps) {
   const [activeId, setActiveId] = useState(videos[0]?.id ?? "")
   const [muted, setMuted] = useState(true)
@@ -203,7 +197,7 @@ export function HomePage({
   }, [query])
 
   return (
-    <div className="-mx-4 -my-6 bg-black sm:-mx-6 sm:-my-6 lg:-mx-8 lg:-my-9">
+    <div className="bg-black">
       {feed.length ? (
         <div className="feed-scroll h-[calc(100svh-4rem)] snap-y snap-mandatory overflow-y-auto overscroll-contain lg:h-[calc(100svh-4.5rem)]">
           {feed.map((video) => (
@@ -236,15 +230,6 @@ export function HomePage({
         </div>
       )}
 
-      {isDemo && (
-        <button
-          type="button"
-          onClick={onConnect}
-          className="fixed right-4 bottom-20 z-30 rounded-full border border-white/15 bg-black/70 px-4 py-2 text-xs text-white shadow-xl backdrop-blur-xl lg:right-8 lg:bottom-8"
-        >
-          Hubungkan Telegram
-        </button>
-      )}
     </div>
   )
 }
