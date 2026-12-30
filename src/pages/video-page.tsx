@@ -49,6 +49,7 @@ export function VideoPage({
                 src={video.streamUrl}
                 poster={video.thumbnail || undefined}
                 controls
+                autoPlay
                 playsInline
                 className="h-full w-full object-contain"
               >
@@ -136,7 +137,10 @@ export function VideoPage({
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Avatar className="size-10">
-                  <AvatarImage src={video.avatar} alt={video.channel} />
+                  <AvatarImage
+                    src={video.avatar || undefined}
+                    alt={video.channel}
+                  />
                   <AvatarFallback>{video.channel.slice(0, 2)}</AvatarFallback>
                 </Avatar>
                 <div>

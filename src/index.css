@@ -128,3 +128,11 @@
     @apply font-sans;
     }
 }
+
+.feed-scroll {
+  scrollbar-width: none;
+}
+
+.feed-scroll::-webkit-scrollbar {
+  display: none;
+}

@@ -82,6 +82,7 @@ export function App() {
       {page === "home" && (
         <HomePage
           videos={filteredVideos}
+          query={query}
           isDemo={Boolean(backendMessage)}
           onOpenVideo={openVideo}
           onNavigate={navigate}

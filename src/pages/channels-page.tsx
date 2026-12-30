@@ -53,7 +53,10 @@ export function ChannelsPage({
           <Card key={channel.id} className="max-w-xl rounded-3xl">
             <CardHeader className="flex-row items-start gap-3">
               <Avatar className="size-12">
-                <AvatarImage src={channel.avatar} alt={channel.name} />
+                <AvatarImage
+                  src={channel.avatar || undefined}
+                  alt={channel.name}
+                />
                 <AvatarFallback>{channel.name.slice(0, 2)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">

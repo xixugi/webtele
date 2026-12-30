@@ -43,7 +43,7 @@ export function LibraryPage({ videos, onOpenVideo }: LibraryPageProps) {
         </Button>
       </div>
 
-      <div className="my-7 flex gap-2 overflow-x-auto pb-1">
+      <div className="scrollbar-none -mx-4 my-7 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {categories.map((item) => (
           <Button
             key={item}

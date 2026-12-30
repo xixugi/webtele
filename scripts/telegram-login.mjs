@@ -28,9 +28,13 @@ if (!apiId || !apiHash) {
   throw new Error("Isi TELEGRAM_API_ID dan TELEGRAM_API_HASH di .env.")
 }
 
+const configuredSession = process.env.TELEGRAM_SESSION?.trim() ?? ""
+const session = configuredSession.startsWith("replace-with-")
+  ? ""
+  : configuredSession
 const prompts = readline.createInterface({ input: stdin, output: stdout })
 const client = new TelegramClient(
-  new StringSession(process.env.TELEGRAM_SESSION || ""),
+  new StringSession(session),
   apiId,
   apiHash,
   { connectionRetries: 5 }

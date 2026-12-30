@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import {
   BellIcon,
   ClapperboardIcon,
@@ -10,6 +10,7 @@ import {
   SettingsIcon,
   SunIcon,
   VideoIcon,
+  XIcon,
 } from "lucide-react"
 
 import { useTheme } from "@/components/theme-provider"
@@ -45,6 +46,27 @@ export function AppShell({
   onConnect,
 }: AppShellProps) {
   const { theme, setTheme } = useTheme()
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement
+      const isTyping =
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable
+      if (event.key === "/" && !isTyping) {
+        event.preventDefault()
+        searchRef.current?.focus()
+      }
+      if (event.key === "Escape" && document.activeElement === searchRef.current) {
+        onQueryChange("")
+        searchRef.current?.blur()
+      }
+    }
+    window.addEventListener("keydown", focusSearch)
+    return () => window.removeEventListener("keydown", focusSearch)
+  }, [onQueryChange])
 
   return (
     <div className="min-h-svh bg-background">
@@ -130,7 +152,7 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-60">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b bg-background/90 px-3 py-2.5 backdrop-blur-xl sm:gap-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 lg:hidden">
             <span className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <VideoIcon className="size-4" />
@@ -139,12 +161,28 @@ export function AppShell({
           <div className="relative ml-auto w-full max-w-md lg:ml-0">
             <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              ref={searchRef}
               value={query}
               onChange={(event) => onQueryChange(event.target.value)}
               aria-label="Cari video"
-              placeholder="Cari video, channel, atau kategori..."
-              className="h-9 bg-muted/60 pl-9"
+              placeholder="Cari video, channel, atau topik..."
+              className="h-10 rounded-xl bg-muted/50 pr-16 pl-9 shadow-none transition focus-visible:bg-background focus-visible:ring-2"
             />
+            {query ? (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label="Hapus pencarian"
+                onPress={() => onQueryChange("")}
+                className="absolute top-1/2 right-2 -translate-y-1/2"
+              >
+                <XIcon />
+              </Button>
+            ) : (
+              <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border bg-background px-1.5 py-0.5 font-sans text-[10px] text-muted-foreground sm:block">
+                /
+              </kbd>
+            )}
           </div>
           <div className="ml-auto flex items-center gap-1">
             <Button
@@ -155,7 +193,12 @@ export function AppShell({
             >
               {theme === "dark" ? <SunIcon /> : <MoonIcon />}
             </Button>
-            <Button variant="ghost" size="icon" aria-label="Notifikasi">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Notifikasi"
+              className="hidden sm:flex"
+            >
               <BellIcon />
               <span className="absolute mt-[-15px] ml-[15px] size-1.5 rounded-full bg-primary" />
             </Button>
@@ -166,7 +209,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
           {children}
         </main>
 

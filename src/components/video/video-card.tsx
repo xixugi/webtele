@@ -21,15 +21,15 @@ export function VideoCard({
     <article
       className={
         horizontal
-          ? "group flex gap-4 rounded-2xl p-2 transition-colors hover:bg-muted/70"
-          : "group min-w-0"
+          ? "group flex gap-3 rounded-2xl p-2 transition-colors hover:bg-muted/70"
+          : "group min-w-0 rounded-2xl p-1.5 transition-colors hover:bg-muted/35"
       }
     >
       <button
         type="button"
         onClick={() => onOpen(video)}
-        className={`relative block shrink-0 overflow-hidden rounded-2xl bg-muted text-left ${
-          horizontal ? "w-40 sm:w-52" : "aspect-video w-full"
+        className={`relative block shrink-0 overflow-hidden bg-muted text-left outline-none ring-primary/40 focus-visible:ring-2 ${
+          horizontal ? "w-36 rounded-xl sm:w-40" : "aspect-video w-full rounded-xl"
         }`}
         aria-label={`Putar ${video.title}`}
       >
@@ -39,7 +39,7 @@ export function VideoCard({
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <span className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" />
-        <span className="absolute top-1/2 left-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 opacity-0 shadow-lg transition-all group-hover:scale-105 group-hover:opacity-100">
+        <span className="absolute top-1/2 left-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 opacity-0 shadow-lg transition-all group-hover:scale-105 group-hover:opacity-100 group-focus-within:opacity-100">
           <PlayIcon className="ml-0.5 size-4 fill-current" />
         </span>
         <Badge className="absolute right-2 bottom-2 border-0 bg-black/75 text-white">
@@ -57,7 +57,7 @@ export function VideoCard({
       <div className={horizontal ? "min-w-0 flex-1 py-1" : "mt-3 flex gap-3"}>
         {!horizontal && (
           <Avatar className="size-8">
-            <AvatarImage src={video.avatar} alt={video.channel} />
+            <AvatarImage src={video.avatar || undefined} alt={video.channel} />
             <AvatarFallback>{video.channel.slice(0, 2)}</AvatarFallback>
           </Avatar>
         )}
@@ -69,8 +69,8 @@ export function VideoCard({
           >
             {video.title}
           </button>
-          <p className="mt-1 text-xs text-muted-foreground">{video.channel}</p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="mt-1 truncate text-xs text-muted-foreground">{video.channel}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground sm:text-xs">
             <span>{video.views} ditonton</span>
             <span>·</span>
             <span>{video.uploaded}</span>

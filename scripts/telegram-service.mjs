@@ -152,6 +152,14 @@ async function connect() {
 
     channel = await client.getEntity(configuredChannelId)
     const savedChannel = channelFromEntity(channel)
+    const [previousChannel] = Object.values(state.channels)
+    if (previousChannel && previousChannel.id !== savedChannel.id) {
+      state = {
+        channels: {},
+        videos: {},
+        lastMessageId: 0,
+      }
+    }
     state.channels = { [savedChannel.id]: savedChannel }
     await persist()
   })().finally(() => {
@@ -164,6 +172,7 @@ async function connect() {
 export async function getStatus() {
   try {
     await connect()
+    await syncHistory()
     const botUsername =
       (await client.getMe())?.username || (await client.getMe())?.firstName || "akun"
     return {
@@ -319,7 +328,7 @@ export async function getTelegramStream(videoId, range, signal) {
 
 export async function getTelegramThumbnail(videoId) {
   const { message } = await getVideoMessage(videoId)
-  const buffer = await client.downloadMedia(message, undefined, 0)
+  const buffer = await client.downloadMedia(message, { thumb: 0 })
   if (!buffer || typeof buffer === "string") {
     const error = new Error("Thumbnail tidak tersedia.")
     error.status = 404

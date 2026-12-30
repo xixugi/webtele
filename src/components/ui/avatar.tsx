@@ -29,6 +29,8 @@ function AvatarImage({ className, ...props }: React.ComponentProps<"img">) {
   const [state, setState] = React.useState<ImageState>(
     props.src ? "loading" : "error"
   )
+  if (!props.src) return null
+
   return (
     <img
       data-slot="avatar-image"
