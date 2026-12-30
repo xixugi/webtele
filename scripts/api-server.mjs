@@ -7,6 +7,7 @@ import {
   connectChannel,
   getCatalog,
   getStatus,
+  getTelegramChannelAvatar,
   getTelegramStream,
   getTelegramThumbnail,
   pollUpdates,
@@ -123,6 +124,19 @@ const server = createServer(async (request, response) => {
         201,
         await connectChannel(String(body.channel ?? ""))
       )
+      return
+    }
+    if (
+      request.method === "GET" &&
+      url.pathname === "/api/telegram/channel/avatar"
+    ) {
+      const avatar = await getTelegramChannelAvatar()
+      response.writeHead(200, {
+        "content-type": "image/jpeg",
+        "cache-control": "public, max-age=3600",
+        "content-length": avatar.length,
+      })
+      response.end(avatar)
       return
     }
 

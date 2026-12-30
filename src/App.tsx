@@ -3,11 +3,13 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { telegramApi } from "@/lib/telegram-api"
 import { HomePage } from "@/pages/home-page"
+import { VideoPage } from "@/pages/video-page"
 import type { Video } from "@/types"
 
 export function App() {
   const [query, setQuery] = useState("")
   const [videoList, setVideoList] = useState<Video[]>([])
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null)
 
   const refreshCatalog = useCallback(async () => {
     try {
@@ -46,7 +48,26 @@ export function App() {
       query={query}
       onQueryChange={setQuery}
     >
-      <HomePage videos={filteredVideos} query={query} />
+      {selectedVideo ? (
+        <VideoPage
+          video={selectedVideo}
+          videos={videoList}
+          onOpenVideo={setSelectedVideo}
+          onBack={() => {
+            setSelectedVideo(null)
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
+        />
+      ) : (
+        <HomePage
+          videos={filteredVideos}
+          query={query}
+          onOpenVideo={(video) => {
+            setSelectedVideo(video)
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
+        />
+      )}
     </AppShell>
   )
 }

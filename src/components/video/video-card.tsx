@@ -36,6 +36,8 @@ export function VideoCard({
         <img
           src={video.thumbnail}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <span className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" />

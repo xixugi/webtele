@@ -1,9 +1,14 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, resolve } from "node:path"
+import { execFile } from "node:child_process"
+import { promisify } from "node:util"
 import { Api, TelegramClient } from "teleproto"
 import { StringSession } from "teleproto/sessions"
 
 const dataPath = resolve(".data", "telegram.json")
+const thumbnailPath = resolve(".data", "thumbnails")
+const execFileAsync = promisify(execFile)
+const thumbnailJobs = new Map()
 
 function readEnvFile(contents) {
   for (const line of contents.split(/\r?\n/)) {
@@ -86,7 +91,7 @@ function channelFromEntity(entity) {
     id: String(entity.id),
     name: entity.title || entity.username || "Channel Telegram",
     handle: entity.username ? `@${entity.username}` : configuredChannelId,
-    avatar: "",
+    avatar: "/api/telegram/channel/avatar",
     videos: Object.values(state.videos).length,
     members: "—",
     syncedAt: "Aktif",
@@ -122,7 +127,7 @@ function videoFromMessage(message, sourceChannel) {
     thumbnail: `/api/telegram/media/${encodeURIComponent(
       `${sourceChannel.id}-${message.id}`
     )}`,
-    avatar: "",
+    avatar: sourceChannel.avatar,
     streamUrl: `/api/telegram/stream/${encodeURIComponent(
       `${sourceChannel.id}-${message.id}`
     )}`,
@@ -201,6 +206,7 @@ export function getCatalog() {
       .sort((a, b) => b.createdAt - a.createdAt)
       .map((video) => ({
         ...video,
+        avatar: activeChannel?.avatar || video.avatar,
         uploaded: relativeDate(video.createdAt),
       })),
   }
@@ -327,10 +333,77 @@ export async function getTelegramStream(videoId, range, signal) {
 }
 
 export async function getTelegramThumbnail(videoId) {
+  const cachedPath = resolve(thumbnailPath, `${videoId}.jpg`)
+  try {
+    return await readFile(cachedPath)
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error
+  }
+
+  const existingJob = thumbnailJobs.get(videoId)
+  if (existingJob) return existingJob
+
+  const job = createTelegramThumbnail(videoId, cachedPath)
+  thumbnailJobs.set(videoId, job)
+  try {
+    return await job
+  } finally {
+    thumbnailJobs.delete(videoId)
+  }
+}
+
+async function createTelegramThumbnail(videoId, cachedPath) {
   const { message } = await getVideoMessage(videoId)
-  const buffer = await client.downloadMedia(message, { thumb: 0 })
+  const tempPath = resolve(thumbnailPath, `${videoId}.mp4`)
+  await mkdir(thumbnailPath, { recursive: true })
+
+  try {
+    await client.downloadMedia(message, { outputFile: tempPath })
+    await execFileAsync("ffmpeg", [
+      "-loglevel",
+      "error",
+      "-y",
+      "-ss",
+      "1",
+      "-i",
+      tempPath,
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=640:-2",
+      "-q:v",
+      "2",
+      cachedPath,
+    ])
+    return await readFile(cachedPath)
+  } catch (error) {
+    console.error(`Thumbnail frame gagal untuk ${videoId}: ${error.message}`)
+  } finally {
+    await rm(tempPath, { force: true })
+  }
+
+  const thumbs = message.media?.document?.thumbs ?? []
+  const largestThumb = [...thumbs]
+    .filter((thumb) => !(thumb instanceof Api.PhotoStrippedSize))
+    .sort((left, right) => {
+      const leftSize = "size" in left ? Number(left.size) : 0
+      const rightSize = "size" in right ? Number(right.size) : 0
+      return rightSize - leftSize
+    })[0]
+  const buffer = await client.downloadMedia(message, { thumb: largestThumb })
   if (!buffer || typeof buffer === "string") {
     const error = new Error("Thumbnail tidak tersedia.")
+    error.status = 404
+    throw error
+  }
+  return buffer
+}
+
+export async function getTelegramChannelAvatar() {
+  await connect()
+  const buffer = await client.downloadProfilePhoto(channel, { isBig: true })
+  if (!buffer || typeof buffer === "string") {
+    const error = new Error("Foto profil channel tidak tersedia.")
     error.status = 404
     throw error
   }

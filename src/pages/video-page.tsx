@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -33,6 +33,13 @@ export function VideoPage({
 }: VideoPageProps) {
   const [isPlaying, setIsPlaying] = useState(false)
   const suggestions = videos.filter((item) => item.id !== video.id).slice(0, 4)
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [video.id])
 
   return (
     <div className="pb-20 lg:pb-8">
